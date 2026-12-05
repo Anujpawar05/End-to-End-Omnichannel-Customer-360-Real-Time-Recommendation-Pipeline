@@ -1,0 +1,30 @@
+# Datasets
+rees46/
+
+# Credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.p8
+*.key
+profiles.yml
+
+# Terraform
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# Python
+__pycache__/
+.venv/
+.pytest_cache/
+
+# Generated files
+logs/
+dbt_project/target/
+dbt_project/dbt_packages/
+
+gpt_md.md
+airflow/config/simple_auth_manager_passwords.json
+dbt_project/.user.yml
