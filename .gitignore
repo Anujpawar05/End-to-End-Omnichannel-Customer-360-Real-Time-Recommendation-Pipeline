@@ -28,3 +28,8 @@ dbt_project/dbt_packages/
 gpt_md.md
 airflow/config/simple_auth_manager_passwords.json
 dbt_project/.user.yml
+*.tfplan
+*.tfvars
+*.tfvars.json
+crash.log
+crash.*.log
