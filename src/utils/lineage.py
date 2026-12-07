@@ -1,5 +1,7 @@
 import hashlib
+import json
 import re
+from datetime import datetime, timezone
 
 
 def web_occurrence_key(file_sha256: str, ordinal: int) -> str:
@@ -38,3 +40,80 @@ def web_batch_id(
     )
 
     return hashlib.sha256(locator.encode("utf-8")).hexdigest()
+
+
+def crm_version_key(
+    crm_customer_id: str,
+    updated_at: datetime
+) -> str:
+
+    if not isinstance(crm_customer_id, str) or not crm_customer_id.strip():
+        raise ValueError("Invalid CRM customer ID")
+
+    if not isinstance(updated_at, datetime) or updated_at.utcoffset() is None:
+        raise ValueError("CRM updated_at must be timezone-aware")
+
+    timestamp = updated_at.astimezone(
+        timezone.utc
+    ).isoformat(timespec="microseconds")
+
+    locator = json.dumps(
+        ["crm", crm_customer_id, timestamp],
+        separators=(",", ":"),
+        ensure_ascii=True
+    )
+
+    return hashlib.sha256(
+        locator.encode("utf-8")
+    ).hexdigest()
+
+
+def crm_batch_id(
+    previous_watermark,
+    cutoff: datetime,
+    contract_version: str
+) -> str:
+
+    def canonical_timestamp(value):
+        if not isinstance(value, datetime) or value.utcoffset() is None:
+            raise ValueError("Timezone-aware timestamp required")
+
+        return value.astimezone(
+            timezone.utc
+        ).isoformat(timespec="microseconds")
+
+    cutoff_text = canonical_timestamp(cutoff)
+
+    if not isinstance(contract_version, str) or not contract_version.strip():
+        raise ValueError("Invalid contract version")
+
+    watermark = None
+
+    if previous_watermark is not None:
+        updated_at, customer_id = previous_watermark
+        timestamp = canonical_timestamp(updated_at)
+
+        if updated_at > cutoff:
+            raise ValueError("Watermark exceeds cutoff")
+
+        if not isinstance(customer_id, str) or not customer_id.strip():
+            raise ValueError("Invalid customer ID")
+
+        watermark = [timestamp, customer_id]
+
+    payload = json.dumps(
+        [
+            "crm",
+            "extraction_window",
+            watermark,
+            cutoff_text,
+            86400,
+            contract_version
+        ],
+        separators=(",", ":"),
+        ensure_ascii=True
+    )
+
+    return hashlib.sha256(
+        payload.encode("utf-8")
+    ).hexdigest()

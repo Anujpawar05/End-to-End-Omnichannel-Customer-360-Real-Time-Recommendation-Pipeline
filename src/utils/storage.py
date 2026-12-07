@@ -2,6 +2,7 @@ import csv
 import gzip
 import hashlib
 import io
+import os
 from pathlib import Path
 
 
@@ -51,3 +52,27 @@ def write_gzip_csv(path, fields, rows):
         "size_bytes": path.stat().st_size,
         "sha256": checksum
     }
+
+
+def fingerprint(path):
+    with path.open("rb") as file:
+        return hashlib.file_digest(file, "sha256").hexdigest()
+
+
+def verify_object(source, destination):
+    if (
+        source.stat().st_size != destination.stat().st_size
+        or fingerprint(source) != fingerprint(destination)
+    ):
+        raise RuntimeError(f"Object conflict: {destination.name}")
+
+
+def publish_object(source, destination):
+    destination.parent.mkdir(parents=True, exist_ok=True)
+
+    try:
+        os.link(source, destination)
+    except FileExistsError:
+        pass
+
+    verify_object(source, destination)

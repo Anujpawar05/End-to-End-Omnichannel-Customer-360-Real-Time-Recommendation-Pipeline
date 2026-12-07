@@ -1,6 +1,4 @@
-import hashlib
 import json
-import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -14,31 +12,12 @@ from src.ingestion.web_serializer import (
 )
 from src.ingestion.web_manifest import build_web_manifest
 from src.utils.lineage import web_batch_id, web_occurrence_key
-from src.utils.storage import write_gzip_csv
-
-
-def fingerprint(path):
-    with path.open("rb") as file:
-        return hashlib.file_digest(file, "sha256").hexdigest()
-
-
-def verify_object(source, destination):
-    if (
-        source.stat().st_size != destination.stat().st_size
-        or fingerprint(source) != fingerprint(destination)
-    ):
-        raise RuntimeError(f"Object conflict: {destination.name}")
-
-
-def publish_object(source, destination):
-    destination.parent.mkdir(parents=True, exist_ok=True)
-
-    try:
-        os.link(source, destination)
-    except FileExistsError:
-        pass
-
-    verify_object(source, destination)
+from src.utils.storage import (
+    write_gzip_csv,
+    fingerprint,
+    verify_object,
+    publish_object
+)
 
 
 def publish_web_batch(batch, root=STAGING_DIR):
