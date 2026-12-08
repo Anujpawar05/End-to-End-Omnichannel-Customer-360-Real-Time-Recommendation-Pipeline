@@ -1,0 +1,38 @@
+﻿USE ROLE C360_INGEST;
+USE DATABASE CUSTOMER360;
+USE SCHEMA RAW;
+
+-- Replace S3 bucket placeholder during authorized deployment.
+-- Requires completed C360_S3_INT IAM trust configuration.
+
+CREATE STAGE IF NOT EXISTS STG_WEB
+    URL = 's3://<S3_BUCKET_NAME>/raw/web/'
+    STORAGE_INTEGRATION = C360_S3_INT
+    FILE_FORMAT = (
+        FORMAT_NAME = 'CUSTOMER360.RAW.FF_WEB_CSV'
+    )
+    COMMENT = 'Customer360 web event ingestion stage';
+
+CREATE STAGE IF NOT EXISTS STG_CRM
+    URL = 's3://<S3_BUCKET_NAME>/raw/crm/'
+    STORAGE_INTEGRATION = C360_S3_INT
+    FILE_FORMAT = (
+        FORMAT_NAME = 'CUSTOMER360.RAW.FF_SYNTHETIC_CSV'
+    )
+    COMMENT = 'Customer360 CRM ingestion stage';
+
+CREATE STAGE IF NOT EXISTS STG_POS
+    URL = 's3://<S3_BUCKET_NAME>/raw/pos/'
+    STORAGE_INTEGRATION = C360_S3_INT
+    FILE_FORMAT = (
+        FORMAT_NAME = 'CUSTOMER360.RAW.FF_SYNTHETIC_CSV'
+    )
+    COMMENT = 'Customer360 POS ingestion stage';
+
+CREATE STAGE IF NOT EXISTS STG_MOBILE
+    URL = 's3://<S3_BUCKET_NAME>/raw/mobile/'
+    STORAGE_INTEGRATION = C360_S3_INT
+    FILE_FORMAT = (
+        FORMAT_NAME = 'CUSTOMER360.RAW.FF_SYNTHETIC_CSV'
+    )
+    COMMENT = 'Customer360 mobile ingestion stage';
