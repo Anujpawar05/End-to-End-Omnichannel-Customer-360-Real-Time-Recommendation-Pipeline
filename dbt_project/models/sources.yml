@@ -1,0 +1,55 @@
+﻿version: 2
+
+sources:
+  - name: raw
+    database: CUSTOMER360
+    schema: RAW
+    loader: customer360_ingestion
+
+    description: >
+      Manifest-driven raw ingestion layer containing
+      web, CRM, POS and mobile source records.
+
+    quoting:
+      database: false
+      schema: false
+      identifier: false
+
+    tables:
+      - name: web_events
+        identifier: RAW_WEB_EVENTS
+        description: >
+          Real REES46 e-commerce events with source
+          occurrence identity and ingestion lineage.
+
+      - name: crm_customers
+        identifier: RAW_CRM_CUSTOMERS
+        description: >
+          Synthetic CRM customer records containing
+          baseline and incremental customer updates.
+
+      - name: pos_transactions
+        identifier: RAW_POS_TRANSACTIONS
+        description: >
+          Synthetic offline point-of-sale transaction
+          line items with customer and loyalty identifiers.
+
+      - name: mobile_events
+        identifier: RAW_MOBILE_EVENTS
+        description: >
+          Synthetic mobile application events stored
+          as normalized VARIANT payloads with lineage.
+
+  - name: audit
+    database: CUSTOMER360
+    schema: AUDIT
+    description: Durable warehouse ingestion audit ledger.
+
+    tables:
+      - name: ingestion_batch_audit
+        identifier: INGESTION_BATCH_AUDIT
+        description: Batch identity, loading status and reconciliation metadata.
+
+      - name: downstream_batch_audit
+        identifier: DOWNSTREAM_BATCH_AUDIT
+        description: Successfully published downstream batch processing records.

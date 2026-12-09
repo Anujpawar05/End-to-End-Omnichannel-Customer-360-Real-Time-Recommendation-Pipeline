@@ -1,0 +1,53 @@
+﻿version: 2
+
+models:
+  - name: int_web_events
+    description: Incrementally reconciled web source occurrences.
+    columns:
+      - name: source_occurrence_key
+        data_tests: [not_null, unique]
+
+      - name: batch_id
+        data_tests: [not_null]
+
+      - name: event_time
+        data_tests: [not_null]
+
+  - name: int_crm_versions
+    description: Deduplicated historical CRM profile versions.
+    columns:
+      - name: crm_customer_id
+        data_tests: [not_null]
+
+      - name: updated_at
+        data_tests: [not_null]
+
+      - name: source_occurrence_key
+        data_tests: [not_null]
+
+      - name: batch_id
+        data_tests: [not_null]
+
+  - name: int_pos_transactions
+    description: Incrementally reconciled POS transaction lines.
+    columns:
+      - name: business_key
+        data_tests: [not_null, unique]
+
+      - name: source_occurrence_key
+        data_tests: [not_null]
+
+      - name: batch_id
+        data_tests: [not_null]
+
+  - name: int_mobile_events
+    description: Incrementally reconciled mobile application events.
+    columns:
+      - name: business_key
+        data_tests: [not_null, unique]
+
+      - name: source_occurrence_key
+        data_tests: [not_null]
+
+      - name: batch_id
+        data_tests: [not_null]
